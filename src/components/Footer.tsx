@@ -1,8 +1,36 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { api } from '@/api';
+
+interface Category {
+  _id: string;
+  refId: string;
+  name: string;
+}
 
 export default function Footer() {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const res = await api.get('/categories');
+        setCategories(res.data || []);
+      } catch (err) {
+        console.error('Error fetching categories:', err);
+      }
+    }
+    fetchCategories();
+  }, []);
+
+  // Helper function to get category ID by refId
+  const getCategoryId = (refId: string) => {
+    const category = categories.find(cat => cat.refId === refId);
+    return category?._id || '';
+  };
+
   return (
     <footer className="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white py-16 mt-20 relative overflow-hidden">
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0YzAtMS4xLS45LTItMi0ySDI2Yy0xLjEgMC0yIC45LTIgMnYyNGMwIDEuMS45IDIgMiAyaDhjMS4xIDAgMi0uOSAyLTJWMzR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
@@ -25,22 +53,34 @@ export default function Footer() {
           <h3 className="font-extrabold mb-4 text-lg">Services</h3>
           <ul className="text-gray-400 space-y-2">
             <li>
-              <Link href="/services/cleaning" className="hover:text-white transition-colors">
+              <Link 
+                href={getCategoryId('cleaning') ? `/services?category=${getCategoryId('cleaning')}` : '/services'} 
+                className="hover:text-white transition-colors"
+              >
                 Cleaning
               </Link>
             </li>
             <li>
-              <Link href="/services/plumbing" className="hover:text-white transition-colors">
+              <Link 
+                href={getCategoryId('plumbing') ? `/services?category=${getCategoryId('plumbing')}` : '/services'} 
+                className="hover:text-white transition-colors"
+              >
                 Plumbing
               </Link>
             </li>
             <li>
-              <Link href="/services/electrical" className="hover:text-white transition-colors">
+              <Link 
+                href={getCategoryId('electrical') ? `/services?category=${getCategoryId('electrical')}` : '/services'} 
+                className="hover:text-white transition-colors"
+              >
                 Electrical
               </Link>
             </li>
             <li>
-              <Link href="/services/salon-spa" className="hover:text-white transition-colors">
+              <Link 
+                href={getCategoryId('salon-spa') ? `/services?category=${getCategoryId('salon-spa')}` : '/services'} 
+                className="hover:text-white transition-colors"
+              >
                 Salon & Spa
               </Link>
             </li>
